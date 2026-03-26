@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>2D Fortnite™</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Fortnite</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<div id="gameWrapper">
+  <canvas id="gameCanvas" width="1000" height="500"></canvas>
+
+  <div id="hud">
+    <div id="playerBars">
+      <div class="bar-row">
+        <span class="bar-icon">🛡</span>
+        <div class="bar-bg"><div id="playerShieldBar"></div></div>
+        <span class="bar-num" id="playerShieldNum">50</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-icon">❤</span>
+        <div class="bar-bg"><div id="playerHpBar"></div></div>
+        <span class="bar-num" id="playerHpNum">150</span>
+      </div>
+      <div class="player-tag">YOU</div>
+    </div>
+
+    <div id="enemyBars">
+      <div class="bar-row flip">
+        <span class="bar-num" id="enemyShieldNum">50</span>
+        <div class="bar-bg"><div id="enemyShieldBar"></div></div>
+        <span class="bar-icon">🛡</span>
+      </div>
+      <div class="bar-row flip">
+        <span class="bar-num" id="enemyHpNum">150</span>
+        <div class="bar-bg"><div id="enemyHpBar"></div></div>
+        <span class="bar-icon">❤</span>
+      </div>
+      <div class="player-tag right" id="enemyDiffTag">AI</div>
+    </div>
+
+    <div id="ammoHud">
+      <div id="weaponLabel">SHOTGUN</div>
+      <div id="ammoLabel"><span id="magAmmo">6</span> / <span id="totalAmmo">6</span></div>
+      <div id="reloadLabel"></div>
+    </div>
+
+    <div id="materialsHud">
+      <span id="matIcon">🪵</span>
+      <span id="matCount">50</span>
+      <span id="matLabel">[E] BUILD</span>
+    </div>
+
+    <div id="p2MaterialsHud" style="display:none;">
+      <span>🪵</span>
+      <span id="p2MatCount">50</span>
+      <span class="p2-mat-label">[P] BUILD</span>
+    </div>
+
+    <div id="dmgFlash"></div>
+  </div>
+
+  <!-- ══════════ START SCREEN ══════════ -->
+  <div class="overlay" id="startScreen">
+    <div class="fn-coin-display">
+      <span class="fn-coin-icon">🪙</span>
+      <span class="fn-coin-num" id="coinCount">0</span>
+    </div>
+
+    <div class="fn-logo">
+      <span class="fn-logo-2d">2D</span>
+      <span class="fn-logo-fort">FORT</span><span class="fn-logo-nite">NITE</span>
+    </div>
+
+    <!-- PLAY button centred -->
+    <div class="fn-btn-group" style="width:220px;">
+      <button class="fn-btn fn-btn-play" id="toModeBtn">
+        <span class="fn-btn-icon">▶</span>
+        <span class="fn-btn-text">PLAY</span>
+      </button>
+    </div>
+
+    <!-- Controls + shops row -->
+    <div class="fn-home-bottom-row">
+
+      <!-- Outfit Shop -->
+      <button class="fn-home-side-btn" id="outfitShopBtn">
+        <span class="fn-home-side-icon">👕</span>
+        <span class="fn-home-side-label">OUTFITS</span>
+      </button>
+
+      <!-- Controls panel (centre) -->
+      <div class="fn-controls-panel">
+        <div class="fn-controls-title">CONTROLS</div>
+        <div class="fn-controls-grid">
+          <div class="fn-ctrl"><kbd>W A S D</kbd><span>Move</span></div>
+          <div class="fn-ctrl"><kbd>Mouse</kbd><span>Aim</span></div>
+          <div class="fn-ctrl"><kbd>LMB</kbd><span>Shoot</span></div>
+          <div class="fn-ctrl"><kbd>R</kbd><span>Reload</span></div>
+        </div>
+        <div class="fn-ctrl fn-ctrl-center"><kbd>E</kbd><span>Build Wall</span></div>
+      </div>
+
+      <!-- Gun Shop -->
+      <button class="fn-home-side-btn" id="gunShopBtn">
+        <span class="fn-home-side-icon">🔫</span>
+        <span class="fn-home-side-label">WEAPONS</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ══════════ OUTFIT SHOP ══════════ -->
+  <div class="overlay hidden" id="outfitScreen">
+    <div class="fn-shop-title">👕 OUTFIT SHOP</div>
+    <div class="fn-shop-subtitle">CHOOSE YOUR COLOUR</div>
+    <div class="fn-outfit-grid" id="outfitGrid">
+      <!-- filled by JS -->
+    </div>
+    <button class="fn-btn fn-btn-secondary" id="outfitBackBtn">
+      <span class="fn-btn-text">← BACK</span>
+    </button>
+  </div>
+
+  <!-- ══════════ GUN SHOP ══════════ -->
+  <div class="overlay hidden" id="gunScreen">
+    <div class="fn-shop-title">🔫 WEAPON SHOP</div>
+    <div class="fn-shop-subtitle">EQUIP YOUR LOADOUT</div>
+    <div class="fn-gun-grid">
+
+      <div class="fn-gun-card fn-gun-owned" id="gun-shotgun">
+        <div class="fn-gun-icon">💥</div>
+        <div class="fn-gun-name">SHOTGUN</div>
+        <div class="fn-gun-stat">DMG: 90 close · 10 far</div>
+        <div class="fn-gun-stat">MAG: 6 · RATE: Slow</div>
+        <div class="fn-gun-badge">EQUIPPED</div>
+      </div>
+
+      <div class="fn-gun-card fn-gun-locked">
+        <div class="fn-gun-icon">🔒</div>
+        <div class="fn-gun-name">ASSAULT RIFLE</div>
+        <div class="fn-gun-stat">DMG: 15 · RANGE: Long</div>
+        <div class="fn-gun-stat">MAG: 30 · RATE: Fast</div>
+        <div class="fn-gun-badge fn-gun-badge-soon">COMING SOON</div>
+      </div>
+
+      <div class="fn-gun-card fn-gun-locked">
+        <div class="fn-gun-icon">🔒</div>
+        <div class="fn-gun-name">SNIPER</div>
+        <div class="fn-gun-stat">DMG: 150 · RANGE: Max</div>
+        <div class="fn-gun-stat">MAG: 1 · RATE: Very Slow</div>
+        <div class="fn-gun-badge fn-gun-badge-soon">COMING SOON</div>
+      </div>
+
+      <div class="fn-gun-card fn-gun-locked">
+        <div class="fn-gun-icon">🔒</div>
+        <div class="fn-gun-name">SMG</div>
+        <div class="fn-gun-stat">DMG: 8 · RANGE: Medium</div>
+        <div class="fn-gun-stat">MAG: 40 · RATE: Very Fast</div>
+        <div class="fn-gun-badge fn-gun-badge-soon">COMING SOON</div>
+      </div>
+
+    </div>
+    <button class="fn-btn fn-btn-secondary" id="gunBackBtn">
+      <span class="fn-btn-text">← BACK</span>
+    </button>
+  </div>
+
+  <!-- ══════════ MODE SELECT ══════════ -->
+  <div class="overlay hidden" id="modeScreen">
+    <div class="fn-mode-title">SELECT GAME MODE</div>
+    <div class="fn-mode-grid">
+      <button class="fn-mode-card available" id="to1v1Btn">
+        <div class="fn-mode-icon">⚔</div>
+        <div class="fn-mode-name" style="text-align:center;">1v1 AI</div>
+      </button>
+      <button class="fn-mode-card available fn-mode-beta" id="to1v1FriendBtn">
+        <div class="fn-mode-badge-beta">BETA</div>
+        <div class="fn-mode-icon">🤝</div>
+        <div class="fn-mode-name" style="text-align:center;">1v1 FRIEND</div>
+        <div class="fn-mode-desc" style="color:rgba(255,255,255,0.55);">Same keyboard</div>
+      </button>
+      <div class="fn-mode-card locked">
+        <div class="fn-mode-lock">🔒</div>
+        <div class="fn-mode-icon muted">🏆</div>
+        <div class="fn-mode-name muted">COMING SOON</div>
+        <div class="fn-mode-desc">Unlocked later</div>
+      </div>
+    </div>
+    <button class="fn-btn fn-btn-secondary" id="backToStartBtn">
+      <span class="fn-btn-text">← BACK</span>
+    </button>
+  </div>
+
+  <!-- ══════════ DIFFICULTY SELECT ══════════ -->
+  <div class="overlay hidden" id="diffScreen">
+    <div class="fn-mode-title">1v1 AI — SELECT DIFFICULTY</div>
+    <div class="fn-diff-cards">
+      <button class="fn-diff-card diff-easy"   data-diff="easy">
+        <div class="fn-diff-card-icon">🌿</div>
+        <div class="fn-diff-card-name">EASY</div>
+        <div class="fn-diff-card-desc">Slow &amp; Inaccurate</div>
+      </button>
+      <button class="fn-diff-card diff-medium" data-diff="medium">
+        <div class="fn-diff-card-icon">⚡</div>
+        <div class="fn-diff-card-name">MEDIUM</div>
+        <div class="fn-diff-card-desc">Balanced</div>
+      </button>
+      <button class="fn-diff-card diff-hard"   data-diff="hard">
+        <div class="fn-diff-card-icon">💀</div>
+        <div class="fn-diff-card-name">HARD</div>
+        <div class="fn-diff-card-desc">Fast &amp; Accurate</div>
+      </button>
+      <button class="fn-diff-card diff-aimbot" data-diff="aimbot">
+        <div class="fn-diff-card-icon">🤖</div>
+        <div class="fn-diff-card-name">AIMBOT</div>
+        <div class="fn-diff-card-desc">No Mercy</div>
+      </button>
+    </div>
+    <button class="fn-btn fn-btn-secondary" id="backToModeBtn">
+      <span class="fn-btn-text">← BACK</span>
+    </button>
+  </div>
+
+  <!-- ══════════ FRIEND WIN ══════════ -->
+  <div class="overlay hidden" id="friendWinScreen">
+    <div class="fn-friend-win-title" id="friendWinTitle">PLAYER 1 WINS!</div>
+    <div class="fn-btn-group" style="width:260px; margin-top:16px;">
+      <button class="fn-btn fn-btn-play" id="friendPlayAgainBtn">
+        <span class="fn-btn-icon">▶</span>
+        <span class="fn-btn-text">PLAY AGAIN</span>
+      </button>
+      <button class="fn-btn fn-btn-secondary" id="friendMenuBtn">
+        <span class="fn-btn-text">MAIN MENU</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ WIN ══════════ -->
+  <div class="overlay hidden" id="winScreen">
+    <div class="fn-victory-banner">
+      <div class="fn-victory-top">VICTORY</div>
+      <div class="fn-victory-bot">ROYALE</div>
+      <div class="fn-victory-stars">★ ★ ★</div>
+    </div>
+    <div class="fn-result-card" id="winStats"></div>
+    <div class="fn-btn-group" style="width:260px;">
+      <button class="fn-btn fn-btn-play" id="winBtn">
+        <span class="fn-btn-icon">▶</span>
+        <span class="fn-btn-text">PLAY AGAIN</span>
+      </button>
+      <button class="fn-btn fn-btn-secondary" id="winMenuBtn">
+        <span class="fn-btn-text">MAIN MENU</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ LOSE ══════════ -->
+  <div class="overlay hidden" id="loseScreen">
+    <div class="fn-eliminated-banner">
+      <div class="fn-elim-top">YOU WERE</div>
+      <div class="fn-elim-bot">ELIMINATED</div>
+    </div>
+    <div class="fn-result-card" id="loseStats"></div>
+    <div class="fn-btn-group" style="width:260px;">
+      <button class="fn-btn fn-btn-play" id="loseBtn">
+        <span class="fn-btn-icon">▶</span>
+        <span class="fn-btn-text">PLAY AGAIN</span>
+      </button>
+      <button class="fn-btn fn-btn-secondary" id="loseMenuBtn">
+        <span class="fn-btn-text">MAIN MENU</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
